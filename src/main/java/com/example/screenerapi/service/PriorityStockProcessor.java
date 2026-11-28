@@ -149,12 +149,16 @@ public class PriorityStockProcessor implements SmartLifecycle {
         log.info("HIGH Priority cycle started");
         try {
             Map<String, ScanxStock> stocks = new LinkedHashMap<>();
-            if (useOldOrNewUrl.equalsIgnoreCase("old")){
-                addStocks(stocks, scanxClient.fetch(scanxUrl, uptrendRequest));
-                addStocks(stocks, scanxClient.fetch(scanxUrl, downtrendRequest));
-            }else {
-                addStocks(stocks, scanxClient.fetch(scanxUrl, uptrendRequest_new));
-                addStocks(stocks, scanxClient.fetch(scanxUrl, downtrendRequest_new));
+            try {
+                if (useOldOrNewUrl.equalsIgnoreCase("old")){
+                    addStocks(stocks, scanxClient.fetch(scanxUrl, uptrendRequest));
+                    addStocks(stocks, scanxClient.fetch(scanxUrl, downtrendRequest));
+                }else {
+                    addStocks(stocks, scanxClient.fetch(scanxUrl, uptrendRequest_new));
+                    addStocks(stocks, scanxClient.fetch(scanxUrl, downtrendRequest_new));
+                }
+            } catch (Exception fetchException) {
+                log.warn("Fetch failed during HIGH priority cycle, skipping remaining fetch calls and proceeding to addIndices", fetchException);
             }
             addIndices(stocks);
             ProcessingCounts counts = processHighPriorityStocks(stocks.values());
