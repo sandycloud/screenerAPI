@@ -147,8 +147,8 @@ public class PriorityStockProcessor implements SmartLifecycle {
         long started = System.currentTimeMillis();
         log.info("------------------------------------");
         log.info("HIGH Priority cycle started");
+        Map<String, ScanxStock> stocks = new LinkedHashMap<>();
         try {
-            Map<String, ScanxStock> stocks = new LinkedHashMap<>();
             try {
                 if (useOldOrNewUrl.equalsIgnoreCase("old")){
                     addStocks(stocks, scanxClient.fetch(scanxUrl, uptrendRequest));
@@ -168,6 +168,7 @@ public class PriorityStockProcessor implements SmartLifecycle {
         } catch (Exception exception) {
             log.error("HIGH Priority cycle failed", exception);
         } finally {
+            stocks.clear();
             processingGate.unlock();
             coordinationLock.lock();
             try {
